@@ -1,0 +1,41 @@
+[project]
+name = "airbreda"
+version = "1.0.0"
+description = "NO2 x traffic platform for the A27 Breda interchange (System Design & Cloud Platforms)"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+# Runtime dependencies shared by every service (the ingestion images install only these).
+dependencies = [
+    "requests==2.32.3",
+    "pandas==2.2.3",
+    "numpy==2.2.1",
+    "SQLAlchemy==2.0.36",
+    "psycopg[binary]==3.2.3",
+    "boto3==1.35.90",
+    "tzdata==2024.2",
+    "redis==5.2.1",
+]
+
+[dependency-groups]
+# Model training + serving. scikit-learn is pinned exactly: model.pkl must be loaded
+# by the same version that trained it (ADR-006).
+dashboard = [
+    "scikit-learn==1.6.0",
+    "joblib==1.4.2",
+    "fastapi==0.115.6",
+    "uvicorn==0.34.0",
+]
+dev = [
+    "pytest==8.3.4",
+    "httpx==0.28.1",
+    "matplotlib==3.10.0",
+]
+
+[tool.uv]
+package = false                          # run as `python -m airbreda...` from the repo root
+default-groups = ["dashboard", "dev"]    # `uv sync` locally = everything
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -1,0 +1,13 @@
+.venv
+.git
+data
+out
+docs
+tests
+deploy
+*.pem
+.env
+.env.*
+**/__pycache__
+*.log
+*.zip

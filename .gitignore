@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.pem
+deploy/aws_outputs.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+out/
+*.log
+*.tmp
+peer_ndw*/
+*.zip
