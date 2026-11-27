@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirBreda — A27 Air Quality</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5d6b7c; --line:#e2e6eb;
+          --ok:#1f8a4c; --warn:#b7791f; --bad:#c53030; --accent:#2b6cb0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161c; --card:#1b2129; --ink:#e7ecf2; --muted:#9aa7b6; --line:#2b333d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .label { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  .big { font-size:2.2rem; font-weight:650; font-variant-numeric: tabular-nums; }
+  .unit { font-size:1rem; color:var(--muted); font-weight:400; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-variant-numeric: tabular-nums; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:.85rem; }
+  td.num, th.num { text-align:right; }
+  .risk { display:inline-block; min-width:56px; text-align:center; padding:2px 8px; border-radius:999px; color:#fff; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:16px; }
+  .stale { color: var(--bad); font-weight:600; }
+  .flag { color: var(--warn); }
+  section { margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AirBreda — A27 interchange, Breda</h1>
+  <p class="sub">Live NO₂ (Luchtmeetnet NL10240, Breda-Tilburgseweg) vs. traffic at four NDW sites, with a model prediction.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Actual NO₂ (measured)</div>
+      <div class="big" id="actual">–</div>
+      <div class="meta" id="actual-ts"></div>
+    </div>
+    <div class="card">
+      <div class="label">Predicted NO₂ (model)</div>
+      <div class="big" id="predicted">–</div>
+      <div class="meta" id="risk-summary"></div>
+    </div>
+    <div class="card">
+      <div class="label">Total traffic congestion</div>
+      <div class="big" id="total">–</div>
+      <div class="meta">sum of hrl + hrr + vwd + vwa</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="label">Per site</div>
+    <table>
+      <thead><tr><th>Site</th><th>Description</th><th class="num">Intensity (veh/h)</th>
+        <th class="num">Predicted NO₂</th><th class="num">Exceedance risk</th><th>Measured at</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody>
+    </table>
+  </section>
+
+  <p class="meta" id="updated"></p>
+  <p class="meta" id="health"></p>
+</main>
+<script>
+const SITES = ["hrl", "hrr", "vwd", "vwa"];
+const TRAFFIC_STALE_MIN = 30, NO2_STALE_MIN = 180;
+
+const fmt = (v, d = 1) => (v === null || v === undefined) ? "–" : Number(v).toFixed(d);
+const ageMin = ts => (Date.now() - new Date(ts).getTime()) / 60000;
+const localTime = ts => ts ? new Date(ts).toLocaleString("nl-NL", { dateStyle: "short", timeStyle: "short" }) : "–";
+function riskColor(r) { return r === null ? "#888" : r >= 0.66 ? "var(--bad)" : r >= 0.33 ? "var(--warn)" : "var(--ok)"; }
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+
+async function getSite(id) {
+  const res = await fetch(`/site/${id}`);
+  const body = await res.json();
+  return res.ok ? body : { site_id: id, error: body.detail || res.statusText };
+}
+
+async function refresh() {
+  const results = await Promise.all(SITES.map(getSite));
+  const ok = results.filter(r => !r.error);
+  const rows = document.getElementById("rows");
+  rows.replaceChildren();
+
+  for (const r of results) {
+    const tr = document.createElement("tr");
+    if (r.error) {
+      tr.append(el("td", r.site_id), el("td", r.error));
+      tr.lastChild.colSpan = 5;
+    } else {
+      const riskTd = document.createElement("td"); riskTd.className = "num";
+      const pill = el("span", r.no2_exceedance_risk === null ? "n/a" : fmt(r.no2_exceedance_risk, 2), "risk");
+      pill.style.background = riskColor(r.no2_exceedance_risk);
+      if (r.prediction_error) pill.title = r.prediction_error;
+      riskTd.append(pill);
+      const tsTd = el("td", localTime(r.timestamp), ageMin(r.timestamp) > TRAFFIC_STALE_MIN ? "stale" : "");
+      tr.append(el("td", r.site_id), el("td", r.site_description), el("td", fmt(r.intensity_veh_per_hr, 0), "num"),
+                el("td", fmt(r.no2_ug_m3_predicted), "num"), riskTd, tsTd);
+    }
+    rows.append(tr);
+  }
+
+  if (ok.length) {
+    const first = ok[0];  // same station for all four sites
+    document.getElementById("actual").innerHTML = `${fmt(first.no2_ug_m3)} <span class="unit">µg/m³</span>`;
+    const stale = ageMin(first.no2_timestamp) > NO2_STALE_MIN;
+    document.getElementById("actual-ts").innerHTML =
+      `hour ending ${localTime(first.no2_timestamp)}` + (stale ? ' · <span class="stale">STALE</span>' : "") +
+      (first.no2_is_flagged ? ' · <span class="flag">flagged by data-quality check</span>' : "");
+    const pred = ok.find(r => r.no2_ug_m3_predicted !== null);
+    document.getElementById("predicted").innerHTML = pred
+      ? `${fmt(pred.no2_ug_m3_predicted)} <span class="unit">µg/m³</span>` : "n/a";
+    document.getElementById("risk-summary").textContent = pred
+      ? `exceedance risk ${fmt(pred.no2_exceedance_risk, 2)} (threshold 25 µg/m³)` : (ok[0].prediction_error || "");
+    const total = first.total_intensity_veh_per_hr ?? ok.reduce((s, r) => s + (r.intensity_veh_per_hr || 0), 0);
+    document.getElementById("total").innerHTML = `${fmt(total, 0)} <span class="unit">veh/h</span>`;
+    const newest = ok.map(r => r.timestamp).sort().pop();
+    document.getElementById("updated").innerHTML = `Last traffic update: ${localTime(newest)}` +
+      (ageMin(newest) > TRAFFIC_STALE_MIN ? ' — <span class="stale">ingestion may have stopped</span>' : "") +
+      ` · page refreshed ${new Date().toLocaleTimeString("nl-NL")}`;
+  }
+
+  try {
+    const h = await (await fetch("/health")).json();
+    document.getElementById("health").textContent =
+      `Health: ${h.status} · Luchtmeetnet last fetch ${localTime(h.luchtmeetnet?.last_successful_fetch)}, ` +
+      `bad data (24h) ${h.luchtmeetnet?.bad_data_count} · NDW last fetch ${localTime(h.ndw?.last_successful_fetch)}, ` +
+      `bad data (24h) ${h.ndw?.bad_data_count}`;
+  } catch (e) { document.getElementById("health").textContent = "Health endpoint unreachable"; }
+}
+
+refresh();
+setInterval(refresh, 60000);  // picks up new readings without a redeploy
+</script>
+</body>
+</html>
