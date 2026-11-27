@@ -1,0 +1,32 @@
+# Day 2 lab: the event-driven variant. Both ingesters publish every reading to a Redis
+# list `readings` (in addition to their normal DB/bucket writes). Not used in the deployed
+# system — see ADR-002 (why a queue) and ADR-004 (why it was dropped on the VM).
+#
+#   docker compose -f docker-compose.day2.yml up --build -d redis
+#   docker compose -f docker-compose.day2.yml run --rm air-ingest        # one-shot run
+#   docker exec -it redis redis-cli LRANGE readings 0 -1                  # inspect the queue
+#   docker compose -f docker-compose.day2.yml down
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    networks: [airbreda]
+
+  air-ingest:
+    build: { context: ., dockerfile: Dockerfile }
+    env_file: .env
+    environment: { REDIS_HOST: redis }
+    volumes: ["./data:/app/data"]
+    depends_on: [redis]
+    networks: [airbreda]
+
+  traffic-ingest:
+    build: { context: ., dockerfile: Dockerfile.traffic }
+    env_file: .env
+    environment: { REDIS_HOST: redis }
+    volumes: ["./data:/app/data"]
+    depends_on: [redis]
+    networks: [airbreda]
+
+networks:
+  airbreda:

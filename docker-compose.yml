@@ -1,0 +1,36 @@
+# Local test of all three containers before deploying to the VM (Day 4).
+# They read the SAME .env as the VM, so they talk to the real RDS + S3 —
+# or, with STORAGE_BACKEND=local + DATABASE_URL=sqlite:////app/data/airbreda.db,
+# to the ./data folder for a fully offline run.
+services:
+  air-ingest:
+    build: { context: ., dockerfile: Dockerfile }
+    command: ["--loop"]
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      # - ~/.aws:/home/app/.aws:ro   # only needed locally when STORAGE_BACKEND=s3
+    restart: unless-stopped
+
+  traffic-ingest:
+    build: { context: ., dockerfile: Dockerfile.traffic }
+    command: ["--loop"]
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      # - ~/.aws:/home/app/.aws:ro
+    restart: unless-stopped
+
+  dashboard:
+    build: { context: ., dockerfile: Dockerfile.dashboard }
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      # - ~/.aws:/home/app/.aws:ro
+    restart: unless-stopped
+
+  # Day 2 only: re-enable the queue by uncommenting and setting REDIS_HOST=redis in .env.
+  # redis:
+  #   image: redis:7-alpine
