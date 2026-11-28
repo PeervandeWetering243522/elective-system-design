@@ -1,0 +1,13 @@
+title: AirBreda — Architecture Design Document
+description: Cloud system design for the AirBreda NO2 + traffic platform on AWS
+remote_theme: just-the-docs/just-the-docs@v0.10.0
+plugins:
+  - jekyll-remote-theme
+color_scheme: light
+search_enabled: true
+mermaid:
+  version: "10.9.1"
+heading_anchors: true
+back_to_top: true
+back_to_top_text: "Back to top"
+footer_content: "AirBreda · System Design &amp; Cloud Platforms · BUas ADS&amp;AI · 2026"
