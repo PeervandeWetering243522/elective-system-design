@@ -7,9 +7,11 @@ nav_order: 5
 
 On-demand list prices for eu-north-1 (Stockholm), the Region our AWS project is locked to, taken from the
 AWS Price List API on 2026-11-28; 730 h/month, **before** Free-plan credits. AWS bills in USD; € figures
-use **€1 ≈ $1.10 (i.e. $ × 0.91)**. Source: AWS Pricing Calculator — [TODO: paste your calculator.aws
-share link here after re-entering these line items with Region "Europe (Stockholm)"; adjust any number
-that differs].
+use **€1 ≈ $1.10 (i.e. $ × 0.91)**. Source: [AWS Pricing Calculator estimate for the current
+deployment](https://calculator.aws/#/estimate?id=60d9cbfd8dc6c55a864a4b240159c6498eee32f8), Europe
+(Stockholm): EC2 t3.micro + 16 GB gp3 $9.22, RDS db.t4g.micro + 20 GB $14.08, S3 $0.35, public IPv4
+$3.65 = **$27.30/month**. The 10- and 50-corridor columns apply the same unit prices to the scaled-up
+configuration.
 
 A *corridor* = one interchange with four NDW sites and one Luchtmeetnet station. 1 and 10 corridors keep
 today's 10-minute (traffic) / 15-minute (NO₂) polling; 50 corridors assumes the ADR-004 scenario of
@@ -23,7 +25,7 @@ today's 10-minute (traffic) / 15-minute (NO₂) polling; 50 corridors assumes th
 | **Total** | **≈ €25/month** | **≈ €34/month** | **≈ €87/month** |
 
 *Our AWS project is on the Free plan: usage is paid from $100 of credits (valid until 2027-05-28), so the
-current deployment costs €0 out of pocket; at the on-demand rate ($27.29/month) the credits last ≈ 3.7 months.*
+current deployment costs €0 out of pocket; at the on-demand rate ($27.30/month) the credits last ≈ 3.7 months.*
 
 **Assumptions.**
 * **Unit prices:** t3.micro $0.0108/h; db.t4g.micro $0.016/h; gp3 $0.0836 and gp2 $0.12 per GB-month;
