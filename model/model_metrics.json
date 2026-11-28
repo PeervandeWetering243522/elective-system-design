@@ -1,0 +1,26 @@
+{
+  "n_rows": 8,
+  "in_sample_r2": 0.8474901663035848,
+  "in_sample_mae": 4.140333650319375,
+  "baseline_mae_predict_mean": 10.349999999999998,
+  "loo_cv_mae": 6.69645153141527,
+  "loo_cv_r2": 0.5885878673690954,
+  "coefficients": {
+    "total_intensity_veh_per_hr": 0.012218188992703084,
+    "hour_of_day": 3.9640970837466596
+  },
+  "intercept": -90.21013803711767,
+  "rows_by_source": {
+    "peer": 4,
+    "own": 4
+  },
+  "first_hour": "2026-11-25T20:00:00+0000",
+  "last_hour": "2026-11-28T13:00:00+0000",
+  "threshold_ug_m3": 25.0,
+  "logistic_comparison": {
+    "skipped": "need both classes and >= 10 rows",
+    "exceed_rate": 0.375
+  },
+  "trained_at": "2026-11-28T15:03:59+00:00",
+  "own_only": false
+}
