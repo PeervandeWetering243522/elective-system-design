@@ -4,7 +4,6 @@
 # samples into the current hour's file, and `aws s3 sync` would overwrite (not merge) it.
 set -euo pipefail
 aws() { command aws "$@" | tr -d '\r'; }  # strip CR from Windows aws.exe output
-'; }  # strip CR from Windows aws.exe output
 cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
 source deploy/aws_outputs.env

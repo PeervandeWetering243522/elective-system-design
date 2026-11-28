@@ -6,9 +6,8 @@ cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
 source deploy/aws_outputs.env
 if [[ ! -f model/model.pkl ]]; then
-  echo "model/model.pkl missing. Train first:"
-  echo "  uv run python -m airbreda.ml.build_training_data && uv run python -m airbreda.ml.train_model"
-  exit 1
+  echo "WARNING: model/model.pkl missing - deploying anyway; /site/{id} will return real readings"
+  echo "with null predictions until you run deploy/retrain_on_vm.sh on the VM."
 fi
 SSH=(ssh -i "$KEY_FILE" -o StrictHostKeyChecking=accept-new "ec2-user@$VM_IP")
 
