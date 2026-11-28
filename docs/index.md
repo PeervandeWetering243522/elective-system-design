@@ -12,8 +12,8 @@ collected itself, and serves predictions through a JSON API and a dashboard.
 
 | | |
 |---|---|
-| **Live system** | `http://<VM-ELASTIC-IP>:8000` — `/` · `/site/{hrl,hrr,vwd,vwa}` · `/health` |
-| **Repository** | `https://github.com/<you>/<repo>` |
+| **Live system** | [http://13.62.218.62:8000](http://13.62.218.62:8000) — [`/site/hrl`](http://13.62.218.62:8000/site/hrl) · [`/site/hrr`](http://13.62.218.62:8000/site/hrr) · [`/site/vwd`](http://13.62.218.62:8000/site/vwd) · [`/site/vwa`](http://13.62.218.62:8000/site/vwa) · [`/health`](http://13.62.218.62:8000/health) |
+| **Repository** | [github.com/PeervandeWetering243522/elective-system-design](https://github.com/PeervandeWetering243522/elective-system-design) |
 | **Cloud** | AWS eu-north-1 (Stockholm), the AWS project's assigned Region |
 
 1. TOC

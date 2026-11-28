@@ -4,7 +4,7 @@ Live Dutch open data → AWS (EC2 + RDS PostgreSQL + S3) → self-trained regres
 
 * **Design document (GitHub Pages):** `docs/` — overview, diagrams, ADR-001…006, trade-offs,
   municipal rationale, cost estimate, reflection.
-* **Live system:** `http://<VM-IP>:8000` — `/`, `/site/{hrl|hrr|vwd|vwa}`, `/health`
+* **Live system:** http://13.62.218.62:8000 — `/`, `/site/{hrl|hrr|vwd|vwa}`, `/health`
 
 ## Repository layout
 
