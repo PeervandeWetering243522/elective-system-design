@@ -1,23 +1,25 @@
 {
-  "n_rows": 4,
-  "in_sample_r2": 0.9302971810950246,
-  "in_sample_mae": 0.3399000229173783,
-  "baseline_mae_predict_mean": 1.2850000000000001,
+  "n_rows": 10,
+  "in_sample_r2": 0.7831467401431919,
+  "in_sample_mae": 0.7625340619084259,
+  "baseline_mae_predict_mean": 2.0188,
+  "loo_cv_mae": 1.1131855573392375,
+  "loo_cv_r2": 0.5706624339110881,
   "coefficients": {
-    "total_intensity_veh_per_hr": 0.020503227531415907,
-    "hour_of_day": -1.7801808563462052
+    "total_intensity_veh_per_hr": 0.0012032104874904986,
+    "hour_of_day": 1.003227432733168
   },
-  "intercept": -59.16319907566553,
+  "intercept": -2.1682246393888107,
   "rows_by_source": {
-    "own": 4
+    "own": 10
   },
   "first_hour": "2026-11-28T10:00:00+0000",
-  "last_hour": "2026-11-28T13:00:00+0000",
+  "last_hour": "2026-11-28T19:00:00+0000",
   "threshold_ug_m3": 25.0,
   "logistic_comparison": {
     "skipped": "need both classes and >= 10 rows",
     "exceed_rate": 0.0
   },
-  "trained_at": "2026-11-28T15:04:31+00:00",
+  "trained_at": "2026-11-28T20:30:32+00:00",
   "own_only": true
 }
