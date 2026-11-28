@@ -1,0 +1,4 @@
+# Alternative to the long-running --loop containers (Day 3, Option A).
+# crontab -e on the VM; absolute docker path because cron has a minimal PATH.
+0,15,30,45 * * * *  /usr/bin/docker run --rm --env-file /home/ec2-user/airbreda/.env airbreda-air
+*/10 * * * *        /usr/bin/docker run --rm --env-file /home/ec2-user/airbreda/.env airbreda-traffic
